@@ -692,6 +692,7 @@ const Practice = (() => {
         <button class="btn btn-sm" style="flex:1" data-act="toggle-rec">جرّب تاني</button>
       </div>
       <p class="small muted" style="margin-top:12px">المقارنة بالمسافات بين النغمات، مش بالطبقة: لو صوتك أعلى أو أوطى من الشيخ بكتير النتيجة زي ما هي.</p>
+      <p class="small muted" style="margin-top:6px;font-size:12.5px">الدرجة دي بتقيس قربك من نغمة الشيخ بس. مش تقييم تجويد ولا صحة قراءة ولا مخارج حروف.</p>
     </section>`;
   }
 
@@ -898,6 +899,7 @@ function viewMaqam() {
         </button>
       </div>
       <p class="ayah">${audio.text}</p>
+      <p class="small muted" style="margin-top:10px;font-size:12.5px">${confLine(audio)}</p>
     </div>
   </section>
 
@@ -1001,6 +1003,14 @@ function viewPlan() {
   </section>
 
   <button class="btn" style="margin-top:14px" data-act="go-practice">افتح التمرين</button>`;
+}
+
+/* ---------- ثقة نسبة التسجيل للمقام ---------- */
+function confLine(a) {
+  const weak = a.fit < 0.8 || a.disc < 0.06;
+  return weak
+    ? "المقام ده أقرب مقام للتسجيل بحسب تحليل النغمة، مش حكم مؤكد من مقرئ."
+    : "المقام واضح في التسجيل بحسب تحليل النغمة.";
 }
 
 /* ---------- تشغيل الآية ---------- */
