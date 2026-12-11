@@ -206,7 +206,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ٥</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ٦</div></div>
   </div>
 
   <main id="view"></main>
@@ -378,7 +378,7 @@ const MAQAM_AUDIO = {"saba": {"reciter": "Mustafa Ismail", "reciterAr": "مصط�
 
 const Practice = (() => {
   let rec = null, chunks = [], stream = null, analyser = null, ctx = null, raf = 0;
-  let frames = [], t0 = 0, running = false, lastDraw = 0, takeUrl = null, lastResult = null;
+  let frames = [], t0 = 0, running = false, lastDraw = 0, takeUrl = null, lastResult = null, gen = 0;
 
   const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   function maqam() { return byId(state.maqamId); }
@@ -466,14 +466,22 @@ const Practice = (() => {
 
   async function start() {
     const btn = document.getElementById("recBtn"), hint = document.getElementById("recHint");
+    const my = ++gen;
+    let s = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      s = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
       });
     } catch (err) {
-      hint.innerHTML = "مش قادر أفتح الميكروفون. لازم تسمح للموقع بالميكروفون من إعدادات المتصفح، والصفحة لازم تكون https.";
+      if (my === gen) hint.innerHTML = "مش قادر أفتح الميكروفون. لازم تسمح للموقع بالميكروفون من إعدادات المتصفح، والصفحة لازم تكون https.";
       return;
     }
+    // لو المستخدم ساب صفحة التمرين والطلب لسه جاي، اقفل الميكروفون فورًا
+    if (my !== gen || state.view !== "practice" || !document.getElementById("recBtn")) {
+      s.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    stream = s;
     lastResult = null; paint();
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
@@ -541,6 +549,24 @@ const Practice = (() => {
     });
     c.stroke();
   }
+
+  /* إغلاق كامل: يوقف كل التركات ويحرر التسجيل الحالي */
+  function kill() {
+    gen += 1;
+    running = false;
+    cancelAnimationFrame(raf);
+    try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {}
+    rec = null;
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+    analyser = null;
+    if (takeUrl) { URL.revokeObjectURL(takeUrl); takeUrl = null; }
+    frames = []; chunks = [];
+    lastResult = null;
+    const btn = document.getElementById("recBtn"); if (btn) btn.classList.remove("recording");
+  }
+
+  function clear() { kill(); paint(); }
 
   function stop() {
     running = false; cancelAnimationFrame(raf);
@@ -657,7 +683,8 @@ const Practice = (() => {
     if (!lastResult) { box.innerHTML = ""; return; }
     const m = maqam(), r = ref();
     if (!lastResult.ok) {
-      box.innerHTML = `<section class="card" style="margin-top:14px"><div class="fb info"><div class="ic">i</div><div>التسجيل قصير أو الصوت واطي. قرّب الموبايل من بقك شوية، واقرأ الآية كاملة وجرّب تاني.</div></div></section>`;
+      box.innerHTML = `<section class="card" style="margin-top:14px"><div class="fb info"><div class="ic">i</div><div>التسجيل قصير أو الصوت واطي. قرّب الموبايل من بقك شوية، واقرأ الآية كاملة وجرّب تاني.</div></div>
+        <div class="row" style="gap:10px;margin-top:12px"><button class="btn btn-ghost btn-sm" style="flex:1" data-act="clear-take">امسح التسجيل</button></div></section>`;
       return;
     }
     const s = lastResult;
@@ -707,6 +734,9 @@ const Practice = (() => {
         ${takeUrl ? `<button class="btn btn-ghost btn-sm" style="flex:1" data-act="play-take">اسمع نفسك</button>` : ""}
         <button class="btn btn-sm" style="flex:1" data-act="toggle-rec">جرّب تاني</button>
       </div>
+      <div class="row" style="gap:10px;margin-top:8px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" data-act="clear-take">امسح التسجيل</button>
+      </div>
       <p class="small muted" style="margin-top:12px">المقارنة بالمسافات بين النغمات، مش بالطبقة: لو صوتك أعلى أو أوطى من الشيخ بكتير النتيجة زي ما هي.</p>
       <p class="small muted" style="margin-top:6px;font-size:12.5px">الدرجة دي بتقيس قربك من نغمة الشيخ بس. مش تقييم تجويد ولا صحة قراءة ولا مخارج حروف.</p>
     </section>`;
@@ -714,7 +744,7 @@ const Practice = (() => {
 
   function playTake() { if (!takeUrl) return; new window.Audio(takeUrl).play().catch(() => {}); }
 
-  return { mount, toggle, reset, redraw, playTake };
+  return { mount, toggle, reset, redraw, playTake, kill, clear };
 })();
 /* التجويد والترتيل: شرح + أمثلة من نفس المقطع اللي بيتدرب عليه */
 
@@ -1245,6 +1275,7 @@ function playRef() {
 /* ---------- الراوتر ---------- */
 function render() {
   const v = $("#view");
+  if (state.view !== "practice") Practice.kill();
   if (state.view === "home") v.innerHTML = viewHome();
   else if (state.view === "maqam") v.innerHTML = viewMaqam();
   else if (state.view === "practice") v.innerHTML = viewPractice();
@@ -1278,7 +1309,7 @@ document.addEventListener("click", (e) => {
   else if (act === "go-tajweed") { go("tajweed"); }
   else if (act === "back") { go("home"); }
   else if (act === "play-ref") { playRef(); }
-  else if (act === "pick-maqam") { state.maqamId = t.dataset.id; save(); render(); }
+  else if (act === "pick-maqam") { Practice.kill(); state.maqamId = t.dataset.id; save(); render(); }
   else if (act === "pick-phrase") { state.phrase = Number(t.dataset.p); Practice.reset(); render(); }
   else if (act === "toggle-day") {
     const p = planOf(m.id); const i = Number(t.dataset.i);
@@ -1286,6 +1317,7 @@ document.addEventListener("click", (e) => {
   }
   else if (act === "toggle-rec") { Practice.toggle(); }
   else if (act === "play-take") { Practice.playTake(); }
+  else if (act === "clear-take") { Practice.clear(); render(); }
 });
 
 $$(".nav button").forEach((b) => b.addEventListener("click", () => {
@@ -1297,6 +1329,8 @@ $$(".nav button").forEach((b) => b.addEventListener("click", () => {
 }));
 
 window.addEventListener("resize", () => { if (state.view === "practice") Practice.redraw(); });
+window.addEventListener("pagehide", () => Practice.kill());
+document.addEventListener("visibilitychange", () => { if (document.hidden) Practice.kill(); });
 
 document.addEventListener("DOMContentLoaded", () => {
   const d = new Date();
