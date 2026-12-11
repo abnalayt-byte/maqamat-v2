@@ -161,10 +161,10 @@ canvas{display:block;width:100%;height:auto}
   background:rgba(11,14,19,.9);backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:8px 10px calc(8px + env(safe-area-inset-bottom));
 }
-.nav-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:14px;color:var(--muted);font-size:11.5px}
+.nav-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:14px;color:var(--muted);font-size:10.5px;white-space:nowrap}
 .nav button.on{color:var(--gold-soft);background:rgba(220,181,106,.1)}
-.nav svg{width:22px;height:22px}
+.nav svg{width:20px;height:20px}
 .section-title{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
 .section-title h2{font-size:18px}
 .section-title span{font-size:12.5px;color:var(--muted)}
@@ -180,6 +180,18 @@ a{color:var(--gold-soft)}
 .ayah{font-size:19px;line-height:2.05;margin-top:12px;color:var(--gold-soft);text-align:center;
   font-family:"Noto Naskh Arabic","Amiri",serif}
 
+/* علامات التجويد */
+mark.tj{background:rgba(220,181,106,.10);color:inherit;border-radius:4px;padding:0 1px}
+mark.tj.ghunnah{color:#8fe6da;background:rgba(111,208,196,.12)}
+mark.tj.ikhfa{color:#f0cf8f;background:rgba(220,181,106,.14)}
+mark.tj.idgham{color:#a6dda9;background:rgba(126,201,138,.14)}
+mark.tj.iqlab{color:#f0a49c;background:rgba(226,131,122,.16)}
+mark.tj.qalqalah{color:#cfdaea;background:rgba(142,160,184,.14)}
+mark.tj.madd,mark.tj.maddMuttasil,mark.tj.maddMunfasil,mark.tj.maddLazim{color:#f7e6c2;background:rgba(240,215,164,.09)}
+mark.tj.maddMuttasil,mark.tj.maddMunfasil,mark.tj.maddLazim{box-shadow:inset 0 -2px 0 currentColor}
+mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
+.tj-ex{color:#f0d7a4}
+
 </style>
 </head>
 <body>
@@ -194,7 +206,7 @@ a{color:var(--gold-soft)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ٣</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ٤</div></div>
   </div>
 
   <main id="view"></main>
@@ -215,6 +227,10 @@ a{color:var(--gold-soft)}
     <button data-tab="practice">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
       التمرين
+    </button>
+    <button data-tab="tajweed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h9a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4z"/><path d="M20 5h-3a3 3 0 0 0-3 3v11"/></svg>
+      التجويد
     </button>
     <button data-tab="plan">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4z"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h4"/></svg>
@@ -700,6 +716,195 @@ const Practice = (() => {
 
   return { mount, toggle, reset, redraw, playTake };
 })();
+/* التجويد والترتيل: شرح + أمثلة من نفس المقطع اللي بيتدرب عليه */
+
+const Tajweed = (() => {
+  const HARAKAT = "َُِ";              // fatha damma kasra
+  const SUKUN = "ْ";
+  const TANWEEN = "ًٌٍ";
+  const SHADDA = "ّ";
+  const DIAC = "ًٌٍَُِّْٰۣۡۢۤۥۦـ";
+  const IKHFA = "صذثكجشقسدطزفتضظ";
+  const IDGHAM = "يرملون";
+  const IZHAR = "ءأإآهعحغخ";
+  const QALQ = "قطبجد";
+  const MADD = { "ا": "َ", "ى": "َ", "و": "ُ", "ي": "ِ" };
+  const HAMZA = "ءأإآئؤ";
+
+  const RULES = [
+    {
+      id: "mudud", name: "المدود", tag: "المد",
+      body: "المد إطالة الصوت بحرف من حروف المد الثلاثة: الألف الساكنة بعد فتح، والواو الساكنة بعد ضم، والياء الساكنة بعد كسر. المد الطبيعي حركتان دايمًا. المتصل (حرف المد والهمزة في نفس الكلمة) ٤ أو ٥ حركات. المنفصل (حرف المد آخر الكلمة والهمزة أول اللي بعدها) ٤ أو ٥. العارض للسكون (تقف على آخر الكلمة بسكون) حركتان أو ٤ أو ٦. اللازم (بعد حرف المد حرف ساكن أصلي) ٦ حركات.",
+      src: "tjwid.com — أحكام التجويد كاملة (رواية حفص عن عاصم من طريق الشاطبية)"
+    },
+    {
+      id: "ghunnah", name: "الغنة", tag: "غنة",
+      body: "الغنة صوت يخرج من الخيشوم، ومقدارها حركتان. تكون في النون والميم المشددتين (زي: إِنَّ، ثُمَّ) وفي النون الساكنة والتنوين عند الإخفاء والإدغام بغنة والإقلاب.",
+      src: "tjwid.com — أحكام التجويد كاملة"
+    },
+    {
+      id: "ikhfa", name: "الإخفاء", tag: "إخفاء",
+      body: "الإخفاء نطق النون الساكنة أو التنوين بحالة بين الإظهار والإدغام، مع بقاء الغنة حركتين، عند خمسة عشر حرفًا: ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ (مجموعة في: صِفْ ذَا ثَنَا كَمْ جَادَ شَخْصٌ قَدْ سَمَا · دُمْ طَيِّبًا زِدْ فِي تُقًى ضَعْ ظَالِمَا).",
+      src: "tjwid.com و qariai.app — حروف الإخفاء الخمسة عشر"
+    },
+    {
+      id: "idgham", name: "الإدغام", tag: "إدغام",
+      body: "الإدغام إدخال النون الساكنة أو التنوين في الحرف اللي بعدها عند ستة حروف (ي ر م ل و ن). بغنة في: ي ن م و، ومن غير غنة في: ل ر.",
+      src: "tjwid.com — حروف الإدغام يرملون"
+    },
+    {
+      id: "iqlab", name: "الإقلاب", tag: "إقلاب",
+      body: "الإقلاب قلب النون الساكنة أو التنوين ميمًا مخفاة بغنة مقدارها حركتان، عند حرف الباء فقط. زي: مِنْ بَعْدِ → مِمْ بَعْدِ.",
+      src: "tjwid.com — الإقلاب عند الباء بغنة حركتين"
+    },
+    {
+      id: "qalqalah", name: "القلقلة", tag: "قلقلة",
+      body: "القلقلة اضطراب الصوت عند النطق بالحرف الساكن، وحروفها خمسة: قُطْبُ جَدٍّ (ق ط ب ج د). الصغرى في وسط الكلمة، والكبرى عند الوقف على آخر الكلمة.",
+      src: "tjwid.com — حروف القلقلة قطب جد"
+    },
+    {
+      id: "izhar", name: "الإظهار", tag: "إظهار",
+      body: "الإظهار نطق النون الساكنة أو التنوين واضحة من غير غنة عند ستة حروف: الهمزة والهاء والعين والحاء والغين والخاء (ء هـ ع ح غ خ).",
+      src: "tjwid.com — أحكام النون الساكنة والتنوين"
+    },
+    {
+      id: "makharij", name: "المخارج", tag: "مخارج",
+      body: "المخارج خمسة عموم: الجوف (حروف المد)، الحلق (ء هـ من أقصاه، ع ح من وسطه، غ خ من أدناه)، اللسان (وفيه عشرة مخارج: ق ك ج ش ي ض ل ن ر ت د ط ص س ز ظ ذ ث)، الشفتان (ف، ثم ب م و)، والخيشوم (الغنة).",
+      src: "tjwid.com — مخارج الحروف الخمسة العموم"
+    }
+  ];
+
+  function isLetter(c) { return c && !DIAC.includes(c) && c !== " " && c !== "۝" && !/[\u06D6-\u06ED]/.test(c); }
+  function nextLetter(t, i) {
+    for (let k = i + 1; k < t.length; k++) if (isLetter(t[k])) return { ch: t[k], at: k };
+    return null;
+  }
+
+  function detect(text) {
+    const out = [];
+    const push = (s, e, rule) => out.push({ s, e, rule });
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i], n = text[i + 1];
+      if ((c === "ن" || c === "م") && n === SHADDA) { push(i, i + 1, "ghunnah"); continue; }
+      let noonish = false;
+      if (c === "ن" && (n === SUKUN || (n && !HARAKAT.includes(n) && n !== SHADDA && (n === " " || DIAC.includes(n) || !HARAKAT.includes(n))))) noonish = true;
+      if (c === "ن" && n === undefined) noonish = true;
+      const tanween = TANWEEN.includes(c);
+      if (noonish || tanween) {
+        const nx = nextLetter(text, i);
+        if (nx) {
+          if (nx.ch === "ب") push(i, nx.at, "iqlab");
+          else if (IDGHAM.includes(nx.ch)) push(i, nx.at, "idgham");
+          else if (IKHFA.includes(nx.ch)) push(i, nx.at, "ikhfa");
+          else if (IZHAR.includes(nx.ch)) push(i, nx.at, "izhar");
+        }
+        continue;
+      }
+      if (MADD[c] && text[i - 1] === MADD[c]) {
+        const nx = nextLetter(text, i);
+        const gap = nx ? text.slice(i, nx.at) : "";
+        if (nx && HAMZA.includes(nx.ch) && !gap.includes(" ")) push(i, nx.at, "maddMuttasil");
+        else if (nx && HAMZA.includes(nx.ch)) push(i, nx.at, "maddMunfasil");
+        else if (text[i + 1] === SUKUN) push(i, i + 1, "maddLazim");
+        else push(i, i, "madd");
+        continue;
+      }
+      if (QALQ.includes(c)) {
+        const after = text[i + 1];
+        if (after === SUKUN) push(i, i + 1, "qalqalah");
+        else if (after === undefined || after === " " || /[\u06D6-\u06ED]/.test(after) || after === "۝") push(i, i, "qalqalah");
+      }
+    }
+    // دمج المتداخل
+    out.sort((a, b) => a.s - b.s || b.e - a.e);
+    const merged = [];
+    out.forEach((r) => {
+      const last = merged[merged.length - 1];
+      if (last && r.s <= last.e) { if (r.e > last.e) last.e = r.e; }
+      else merged.push(r);
+    });
+    return merged;
+  }
+
+  function mark(text) {
+    const r = detect(text);
+    if (!r.length) return text;
+    let html = "", pos = 0;
+    r.forEach((x) => {
+      html += text.slice(pos, x.s);
+      html += `<mark class="tj ${x.rule}">${text.slice(x.s, x.e + 1)}</mark>`;
+      pos = x.e + 1;
+    });
+    return html + text.slice(pos);
+  }
+
+  function counts(text) {
+    const r = detect(text), c = {};
+    r.forEach((x) => { c[x.rule] = (c[x.rule] || 0) + 1; });
+    return { ranges: r, counts: c };
+  }
+
+  function view() {
+    const m = byId(state.maqamId);
+    const a = MAQAM_AUDIO[m.id];
+    const full = a.ayahs.map((x) => x.text).join(" ۝ ");
+    const words = full.replace(/۝/g, " ").split(/\s+/).filter(Boolean).length;
+    const wpm = Math.round((words / a.dur) * 60);
+    const perAyah = Math.round(a.dur / a.ayahs.length);
+    const cn = counts(full);
+
+    const ruleCards = RULES.map((r) => {
+      const hits = cn.ranges.filter((x) => x.rule === r.id || (r.id === "mudud" && x.rule.indexOf("madd") === 0));
+      const ex = hits.length
+        ? `في المقطع ده: <b class="tj-ex">${hits.slice(0, 3).map((h) => full.slice(Math.max(0, h.s - 6), Math.min(full.length, h.e + 7)).trim()).join(" · ")}</b> (${hits.length} موضع)`
+        : "المقطع ده مافيهوش مثال واضح للحكم ده، خده من الأمثلة اللي في الشرح.";
+      return `<section class="card" style="margin-top:12px">
+        <div class="row between"><b>${r.name}</b><span class="pill">${r.tag}</span></div>
+        <p class="small muted" style="margin-top:8px">${r.body}</p>
+        <p class="small" style="margin-top:8px">${ex}</p>
+      </section>`;
+    }).join("");
+
+    return `
+    <section class="card hero">
+      <div class="hero-label">تجويد وترتيل</div>
+      <h1 class="hero-title" style="font-size:26px">${m.name}</h1>
+      <p class="hero-sub">على مقطع ${a.reciterAr} — سورة ${a.surah} ${a.ayahFrom}–${a.ayahTo}</p>
+      <p class="ayah" style="margin-top:14px">${mark(full)}</p>
+      <div class="legend" style="justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:12px">
+        <span><i class="dot" style="background:#6fd0c4"></i>غنة</span>
+        <span><i class="dot" style="background:#dcb56a"></i>إخفاء</span>
+        <span><i class="dot" style="background:#7ec98a"></i>إدغام</span>
+        <span><i class="dot" style="background:#e2837a"></i>إقلاب</span>
+        <span><i class="dot" style="background:#8ea0b8"></i>قلقلة</span>
+        <span><i class="dot" style="background:#f0d7a4"></i>مد</span>
+        <span><i class="dot" style="background:#c9a6e0"></i>إظهار</span>
+      </div>
+      <p class="small muted" style="margin-top:10px;font-size:12.5px">التظليل على الحروف اللي عليها الحكم، والعلامة دي شرح بس. التطبيق مش بيصحّح تجويدك.</p>
+    </section>
+
+    <div class="section-title"><h2>الترتيل والوقف</h2><span>${Math.round(a.dur)} ثانية</span></div>
+    <section class="card">
+      <p class="small">الشيخ بيقرأ المقطع ده (${a.ayahs.length} آيات، ${words} كلمة) في ${Math.round(a.dur)} ثانية، يعني حوالي <b>${wpm} كلمة في الدقيقة</b>، والآية بتاخد منه ${perAyah} ثانية تقريبًا. ابدأ أنت أبطأ: آية في ٢٠–٢٥ ثانية، ووقفة نفس بعد كل آية.</p>
+      <div class="stack" style="margin-top:14px">
+        <div class="fb info"><div class="ic">١</div><div>خد نفس من أنفك قبل الآية، واقرأ على نفس واحد ما دام المعنى ماشي.</div></div>
+        <div class="fb info"><div class="ic">٢</div><div>الوقف بيكون عند علامة وقف أو عند آخر آية، مش لما النفس يخلص. لو النفس خلص في نص الآية، ارجع للكلمة اللي قبلها وابدأ منها.</div></div>
+        <div class="fb info"><div class="ic">٣</div><div>علامات الوقف: (م) لازم تقف، (لا) ممنوع تقف، (ج) يجوز الوقف، (قلى) الوقف أولى، (صلى) الوصل أولى، (ۘ ۙ ۚ) وقف المعانقة: تقف على واحدة بس من الاتنين.</div></div>
+        <div class="fb info"><div class="ic">٤</div><div>اقرأ بالتحقيق مش بالعجلة: المد الطبيعي حركتان، والغنة حركتان، والقلقلة بتظهر عند الوقف. الحركة = قد ما تقبض صباعك أو تفتحه.</div></div>
+      </div>
+    </section>
+
+    <div class="section-title"><h2>أحكام التجويد</h2><span>${cn.ranges.length} موضع في المقطع</span></div>
+    ${ruleCards}
+
+    <section class="card" style="margin-top:12px">
+      <b>الأمانة في الكلام</b>
+      <p class="small muted" style="margin-top:8px">الأحكام والمقادير هنا من مصادر تجويد مكتوبة (مذكورة تحت كل حكم)، والتظليل بيتحدد من نص الآية نفسه. ده تعليم وشرح، مش حكم على قراءتك: التطبيق بيقيس نغمتك قصاد الشيخ بس، ومش بيقيس تجويد ولا مخارج ولا صحة قراءة. التصحيح النهائي بالتلقّي عن شيخ.</p>
+    </section>`;
+  }
+
+  return { view, mark, detect, counts, RULES };
+})();
 /* مقام — منطق التطبيق */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -924,6 +1129,7 @@ function viewMaqam() {
 
   <div style="margin-top:16px" class="stack">
     <button class="btn" data-act="go-practice">تمرّن على ${m.name}</button>
+    <button class="btn btn-ghost" data-act="go-tajweed">تجويد الآية دي وترتيلها</button>
     <button class="btn btn-ghost" data-act="go-plan">شوف خطة السبعة أيام</button>
   </div>`;
 }
@@ -948,7 +1154,10 @@ function viewPractice() {
         <div class="small muted">الآية اللي هتتمرن عليها</div>
         <div class="small">${audio.reciterAr} — سورة ${audio.surah} ${audio.ayahFrom}–${audio.ayahTo} (${Math.round(audio.dur)} ثانية)</div>
       </div>
-      <button class="btn btn-ghost btn-sm" data-act="play-ref">🔊 اسمع الشيخ</button>
+      <div class="stack" style="gap:8px">
+        <button class="btn btn-ghost btn-sm" data-act="play-ref">🔊 اسمع الشيخ</button>
+        <button class="btn btn-ghost btn-sm" data-act="go-tajweed">التجويد</button>
+      </div>
     </div>
     <p class="ayah" style="margin-top:10px;font-size:17px">${audio.ayahs.map((x) => x.text).join(" ۝ ")}</p>
   </section>
@@ -1040,12 +1249,14 @@ function render() {
   else if (state.view === "maqam") v.innerHTML = viewMaqam();
   else if (state.view === "practice") v.innerHTML = viewPractice();
   else if (state.view === "plan") v.innerHTML = viewPlan();
+  else if (state.view === "tajweed") v.innerHTML = Tajweed.view();
 
   $$(".nav button").forEach((b) => {
     const tab = b.dataset.tab;
     const on = (tab === "home" && (state.view === "home" || state.view === "maqam")) ||
                (tab === "practice" && state.view === "practice") ||
-               (tab === "plan" && state.view === "plan");
+               (tab === "plan" && state.view === "plan") ||
+               (tab === "tajweed" && state.view === "tajweed");
     b.classList.toggle("on", on);
   });
 
@@ -1064,6 +1275,7 @@ document.addEventListener("click", (e) => {
   if (act === "go-maqam") { state.maqamId = t.dataset.id; save(); go("maqam"); }
   else if (act === "go-practice") { go("practice"); }
   else if (act === "go-plan") { go("plan"); }
+  else if (act === "go-tajweed") { go("tajweed"); }
   else if (act === "back") { go("home"); }
   else if (act === "play-ref") { playRef(); }
   else if (act === "pick-maqam") { state.maqamId = t.dataset.id; save(); render(); }
@@ -1081,6 +1293,7 @@ $$(".nav button").forEach((b) => b.addEventListener("click", () => {
   if (tab === "home") go("home");
   if (tab === "practice") go("practice");
   if (tab === "plan") go("plan");
+  if (tab === "tajweed") go("tajweed");
 }));
 
 window.addEventListener("resize", () => { if (state.view === "practice") Practice.redraw(); });
@@ -1092,7 +1305,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const h = (location.hash || "").replace(/^#\/?/, "");
   if (h) {
     const [v, id] = h.split("/");
-    if (["home", "practice", "plan", "maqam"].includes(v)) {
+    if (["home", "practice", "plan", "maqam", "tajweed"].includes(v)) {
       state.view = v;
       if (id && MAQAMAT.some((m) => m.id === id)) state.maqamId = id;
     }
