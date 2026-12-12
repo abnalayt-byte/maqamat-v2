@@ -232,7 +232,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١٠</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١١</div></div>
   </div>
 
   <main id="view"></main>
@@ -457,45 +457,47 @@ const RECITERS = {
    المصدر: أمثلة المقام على موقع «قطوف المرجان في ترتيل آيات الفرقان» qoranway.com
    (صفحة لكل مقام)، والآيات المختارة هي بداية المقطع المشهور من السورة. */
 const FAMOUS = {
+  /* v: 1 = المصدر بينص على القارئ نفسه مع السورة دي. من غير v = مقطع مشهور في المقام
+     بصوت القارئ ده، بس المصدر مابينسبهولوش. */
   saba: [
-    { s: 78, f: 1, t: 4, n: "النبأ — من أمثلة الصبا" },
-    { s: 88, f: 1, t: 7, n: "الغاشية — من أمثلة الصبا" },
-    { s: 11, f: 1, t: 3, n: "هود — من أمثلة الصبا" }
+    { s: 78, f: 1, t: 4 },
+    { s: 88, f: 1, t: 7 },
+    { s: 11, f: 1, t: 3 }
   ],
   bayati: [
-    { s: 55, f: 1, t: 4, n: "الرحمن — بيات لعبد الباسط" },
-    { s: 43, f: 1, t: 5, n: "الزخرف — بيات للمنشاوي" },
-    { s: 14, f: 1, t: 4, n: "إبراهيم — بيات للحصري" }
+    { s: 55, f: 1, t: 4, v: 1 },
+    { s: 43, f: 1, t: 5, v: 1 },
+    { s: 14, f: 1, t: 4, v: 1 }
   ],
   hijaz: [
-    { s: 88, f: 1, t: 7, n: "الغاشية — من أمثلة الحجاز" },
-    { s: 55, f: 1, t: 4, n: "الرحمن — من أمثلة الحجاز" },
-    { s: 19, f: 1, t: 6, n: "مريم — من أمثلة الحجاز" }
+    { s: 88, f: 1, t: 7 },
+    { s: 55, f: 1, t: 4 },
+    { s: 19, f: 1, t: 6 }
   ],
   rast: [
-    { s: 44, f: 1, t: 6, n: "الدخان — رست للمنشاوي" },
-    { s: 91, f: 1, t: 8, n: "الشمس — رست لعبد الباسط" },
-    { s: 18, f: 1, t: 5, n: "الكهف — من أمثلة الرست" }
+    { s: 44, f: 1, t: 6, v: 1 },
+    { s: 91, f: 1, t: 8, v: 1 },
+    { s: 18, f: 1, t: 5 }
   ],
   nahawand: [
-    { s: 59, f: 1, t: 4, n: "الحشر — من أمثلة النهاوند" },
-    { s: 50, f: 1, t: 5, n: "ق — من أمثلة النهاوند" },
-    { s: 20, f: 1, t: 5, n: "طه — نهاوند لعبد الباسط" }
+    { s: 59, f: 1, t: 4 },
+    { s: 50, f: 1, t: 5 },
+    { s: 20, f: 1, t: 5 }
   ],
   kurd: [
-    { s: 42, f: 1, t: 5, n: "الشورى — من أمثلة الكرد" },
-    { s: 8, f: 1, t: 4, n: "الأنفال — من أمثلة الكرد" },
-    { s: 21, f: 1, t: 5, n: "الأنبياء — من أمثلة الكرد" }
+    { s: 42, f: 1, t: 5 },
+    { s: 8, f: 1, t: 4 },
+    { s: 21, f: 1, t: 5 }
   ],
   ajam: [
-    { s: 93, f: 1, t: 5, n: "الضحى — عجم لمصطفى إسماعيل" },
-    { s: 89, f: 1, t: 6, n: "الفجر — من أمثلة العجم" },
-    { s: 36, f: 1, t: 6, n: "يس — عجم لعبد الباسط" }
+    { s: 93, f: 1, t: 5, v: 1 },
+    { s: 89, f: 1, t: 6 },
+    { s: 36, f: 1, t: 6 }
   ],
   sikah: [
-    { s: 91, f: 1, t: 8, n: "الشمس — سيكا لعبد الباسط" },
-    { s: 96, f: 1, t: 6, n: "العلق — من أمثلة السيكا" },
-    { s: 56, f: 1, t: 6, n: "الواقعة — من أمثلة السيكا" }
+    { s: 91, f: 1, t: 8, v: 1 },
+    { s: 96, f: 1, t: 6 },
+    { s: 56, f: 1, t: 6 }
   ]
 };
 const MAQAM_SRC = "أمثلة المقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com";
@@ -594,7 +596,7 @@ const Passage = (() => {
       custom: !!sp, key: k, pending: true,
       reciter: rc.f, reciterAr: rc.ar,
       surah: su ? su[1] : "", surahNo: range.surahNo,
-      ayahFrom: range.from, ayahTo: range.to, note: range.note || "",
+      ayahFrom: range.from, ayahTo: range.to, note: range.note || "", verified: !!range.verified,
       ayahs: (st && st.ayahs) || buildAyahs(range, rc, null),
       dur: 0, medianHz: 0, tonicHz: 0, pts: [], fit: null, disc: null, voiced: 0
     };
@@ -619,10 +621,15 @@ const Passage = (() => {
   }
   function famous(id) {
     const list = RECITERS[id] || RECITERS.saba;
-    const i = Math.max(0, list.findIndex((r) => r.f === reciterOf(id).f));
+    const rc = reciterOf(id);
+    const i = Math.max(0, list.findIndex((r) => r.f === rc.f));
     const f = (FAMOUS[id] || [])[i] || (FAMOUS[id] || [])[0];
-    if (!f) { const d = MAQAM_AUDIO[id]; return { surahNo: d.surahNo, from: d.ayahFrom, to: d.ayahTo, note: "" }; }
-    return { surahNo: f.s, from: f.f, to: f.t, note: f.n };
+    if (!f) { const d = MAQAM_AUDIO[id]; return { surahNo: d.surahNo, from: d.ayahFrom, to: d.ayahTo, note: "", verified: false }; }
+    const su = SURAHS[f.s - 1];
+    const note = f.v
+      ? `سورة ${su ? su[1] : ""} — ${rc.s} في قائمة أمثلة المقام`
+      : `مقطع معروف في ${byId(id).name}، بصوت ${rc.s}`;
+    return { surahNo: f.s, from: f.f, to: f.t, note, verified: !!f.v };
   }
   function range(id) {
     return spec(id) || famous(id);
@@ -875,7 +882,7 @@ function passageCard(p) {
         <div class="small muted">المقطع اللي هتتمرن عليه</div>
         <b style="font-size:15.5px">${p.reciterAr}</b>
         <div class="small muted">${Passage.label(p)}${p.dur ? " · " + ARN(Math.round(p.dur)) + " ثانية" : ""}</div>
-        ${p.note && !p.custom ? `<div class="small" style="color:var(--gold-soft);font-size:12.5px;margin-top:2px">${p.note}</div>` : ""}
+        ${p.note && !p.custom ? `<div class="row" style="gap:6px;margin-top:5px;align-items:center;flex-wrap:wrap"><span class="badge${p.verified ? "" : " mut"}" style="font-size:10.5px">${p.verified ? "مثال موثّق" : "مقطع مشهور في المقام"}</span><span class="small muted" style="font-size:12px">${p.note}</span></div>` : ""}
       </div>
       <button class="playbtn" data-act="play-ref" aria-label="شغّل المقطع">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -1848,6 +1855,7 @@ function viewMaqam() {
       <p class="ayah">${Passage.text(audio)}</p>
       <p class="small muted" style="margin-top:10px;font-size:12.5px">${confLine(audio)}</p>
       <p class="small muted" style="margin-top:4px;font-size:12px">${MAQAM_SRC}</p>
+      <p class="small muted" style="margin-top:4px;font-size:12px">«مثال موثّق» يعني الموقع نسب السورة دي للقارئ ده بالاسم. «مقطع مشهور في المقام» يعني المقطع معروف في المقام، بس مش منسوب للقارئ ده في المصدر.</p>
     </div>
   </section>
 
