@@ -232,7 +232,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ٩</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١٠</div></div>
   </div>
 
   <main id="view"></main>
@@ -240,6 +240,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
   <div class="foot">
     المسافات مأخوذة من جدول المقامات الشائع (turath.org — Sami Asmar).
     <br>التلاوات من أرشيف everyayah.com — قرآن بصوت القرّاء، بدون أي موسيقى أو آلات. الملفات بتتحمّل من عندهم وقت السماع، والتطبيق مش بينزّل صوت على جهازك.
+    <br>أمثلة كل مقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com.
     <br>التطبيق بلا حساب ولا مقابل. اللي بيتخزن أرقام الدرجات والتاريخ بس — من غير أي تسجيل لصوتك.
   </div>
 </div>
@@ -436,7 +437,7 @@ const RECITERS = {
     { f: "Yasser_Ad-Dussary_128kbps", ar: "ياسر الدوسري", s: "الدوسري" }
   ],
   kurd: [
-    { f: "Mustafa_Ismail_48kbps", ar: "مصطفى إسماعيل", s: "إسماعيل", d: 1 },
+    { f: "Minshawy_Mujawwad_192kbps", ar: "محمد صديق المنشاوي (مجوّد)", s: "المنشاوي", d: 1 },
     { f: "Muhammad_Ayyoub_128kbps", ar: "محمد أيوب", s: "أيوب" },
     { f: "Nasser_Alqatami_128kbps", ar: "ناصر القطامي", s: "القطامي" }
   ],
@@ -451,6 +452,53 @@ const RECITERS = {
     { f: "Ahmed_Neana_128kbps", ar: "أحمد نعينع", s: "نعينع" }
   ]
 };
+
+/* المقاطع المشهورة لكل مقام، بنفس ترتيب القرّاء فوق.
+   المصدر: أمثلة المقام على موقع «قطوف المرجان في ترتيل آيات الفرقان» qoranway.com
+   (صفحة لكل مقام)، والآيات المختارة هي بداية المقطع المشهور من السورة. */
+const FAMOUS = {
+  saba: [
+    { s: 78, f: 1, t: 4, n: "النبأ — من أمثلة الصبا" },
+    { s: 88, f: 1, t: 7, n: "الغاشية — من أمثلة الصبا" },
+    { s: 11, f: 1, t: 3, n: "هود — من أمثلة الصبا" }
+  ],
+  bayati: [
+    { s: 55, f: 1, t: 4, n: "الرحمن — بيات لعبد الباسط" },
+    { s: 43, f: 1, t: 5, n: "الزخرف — بيات للمنشاوي" },
+    { s: 14, f: 1, t: 4, n: "إبراهيم — بيات للحصري" }
+  ],
+  hijaz: [
+    { s: 88, f: 1, t: 7, n: "الغاشية — من أمثلة الحجاز" },
+    { s: 55, f: 1, t: 4, n: "الرحمن — من أمثلة الحجاز" },
+    { s: 19, f: 1, t: 6, n: "مريم — من أمثلة الحجاز" }
+  ],
+  rast: [
+    { s: 44, f: 1, t: 6, n: "الدخان — رست للمنشاوي" },
+    { s: 91, f: 1, t: 8, n: "الشمس — رست لعبد الباسط" },
+    { s: 18, f: 1, t: 5, n: "الكهف — من أمثلة الرست" }
+  ],
+  nahawand: [
+    { s: 59, f: 1, t: 4, n: "الحشر — من أمثلة النهاوند" },
+    { s: 50, f: 1, t: 5, n: "ق — من أمثلة النهاوند" },
+    { s: 20, f: 1, t: 5, n: "طه — نهاوند لعبد الباسط" }
+  ],
+  kurd: [
+    { s: 42, f: 1, t: 5, n: "الشورى — من أمثلة الكرد" },
+    { s: 8, f: 1, t: 4, n: "الأنفال — من أمثلة الكرد" },
+    { s: 21, f: 1, t: 5, n: "الأنبياء — من أمثلة الكرد" }
+  ],
+  ajam: [
+    { s: 93, f: 1, t: 5, n: "الضحى — عجم لمصطفى إسماعيل" },
+    { s: 89, f: 1, t: 6, n: "الفجر — من أمثلة العجم" },
+    { s: 36, f: 1, t: 6, n: "يس — عجم لعبد الباسط" }
+  ],
+  sikah: [
+    { s: 91, f: 1, t: 8, n: "الشمس — سيكا لعبد الباسط" },
+    { s: 96, f: 1, t: 6, n: "العلق — من أمثلة السيكا" },
+    { s: 56, f: 1, t: 6, n: "الواقعة — من أمثلة السيكا" }
+  ]
+};
+const MAQAM_SRC = "أمثلة المقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com";
 
 /* الطبقات: القرار، الجواب (أوكتاف فوق)، جواب الجواب (أوكتافين) */
 const REGS = [
@@ -536,8 +584,9 @@ const Passage = (() => {
     const sp = spec(id);
     const d = MAQAM_AUDIO[id];
     const dflt = reciterList(id).find((r) => r.d) || reciterList(id)[0];
-    if (!sp && rc.f === dflt.f) return def(id);
-    const range = sp || { surahNo: d.surahNo, from: d.ayahFrom, to: d.ayahTo };
+    const fam = famous(id);
+    if (!sp && rc.f === dflt.f && fam.surahNo === d.surahNo && fam.from === d.ayahFrom && fam.to === d.ayahTo) return def(id);
+    const range = sp || famous(id);
     const su = SURAHS[range.surahNo - 1];
     const k = keyOf(id, rc.f, range);
     const st = PassageStore.get(k);
@@ -545,7 +594,7 @@ const Passage = (() => {
       custom: !!sp, key: k, pending: true,
       reciter: rc.f, reciterAr: rc.ar,
       surah: su ? su[1] : "", surahNo: range.surahNo,
-      ayahFrom: range.from, ayahTo: range.to,
+      ayahFrom: range.from, ayahTo: range.to, note: range.note || "",
       ayahs: (st && st.ayahs) || buildAyahs(range, rc, null),
       dur: 0, medianHz: 0, tonicHz: 0, pts: [], fit: null, disc: null, voiced: 0
     };
@@ -568,10 +617,15 @@ const Passage = (() => {
     if (!p || !p.ayahs) return "";
     return p.ayahs.map((x) => x.text || "").filter(Boolean).join(" ۝ ");
   }
+  function famous(id) {
+    const list = RECITERS[id] || RECITERS.saba;
+    const i = Math.max(0, list.findIndex((r) => r.f === reciterOf(id).f));
+    const f = (FAMOUS[id] || [])[i] || (FAMOUS[id] || [])[0];
+    if (!f) { const d = MAQAM_AUDIO[id]; return { surahNo: d.surahNo, from: d.ayahFrom, to: d.ayahTo, note: "" }; }
+    return { surahNo: f.s, from: f.f, to: f.t, note: f.n };
+  }
   function range(id) {
-    const sp = spec(id);
-    const d = MAQAM_AUDIO[id];
-    return sp || { surahNo: d.surahNo, from: d.ayahFrom, to: d.ayahTo };
+    return spec(id) || famous(id);
   }
   return { get, ref, label, text, spec, range, keyOf, buildAyahs };
 })();
@@ -821,6 +875,7 @@ function passageCard(p) {
         <div class="small muted">المقطع اللي هتتمرن عليه</div>
         <b style="font-size:15.5px">${p.reciterAr}</b>
         <div class="small muted">${Passage.label(p)}${p.dur ? " · " + ARN(Math.round(p.dur)) + " ثانية" : ""}</div>
+        ${p.note && !p.custom ? `<div class="small" style="color:var(--gold-soft);font-size:12.5px;margin-top:2px">${p.note}</div>` : ""}
       </div>
       <button class="playbtn" data-act="play-ref" aria-label="شغّل المقطع">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -948,8 +1003,7 @@ async function applySpec(surahNo, from, to, msgEl) {
     if (!measured) throw new Error("التسجيل مش واضح كفاية");
     PassageStore.put(Passage.keyOf(id, rc.f, sp), { ayahs, measured, at: Date.now() });
     const hadSpec = !!Passage.spec(id);
-    const dflt = reciterList(id).find((r) => r.d) || reciterList(id)[0];
-    if (hadSpec || rc.f !== dflt.f) {
+    if (hadSpec) {
       DB.passages = DB.passages || {};
       DB.passages[id] = sp;
       save();
@@ -1793,6 +1847,7 @@ function viewMaqam() {
       </div>
       <p class="ayah">${Passage.text(audio)}</p>
       <p class="small muted" style="margin-top:10px;font-size:12.5px">${confLine(audio)}</p>
+      <p class="small muted" style="margin-top:4px;font-size:12px">${MAQAM_SRC}</p>
     </div>
   </section>
 
@@ -1974,8 +2029,20 @@ function render() {
     b.classList.toggle("on", on);
   });
 
-  if (state.view === "practice") { Practice.mount(); wirePicker(); }
+  if (state.view === "practice") { Practice.mount(); wirePicker(); autoPrepare(); }
   window.scrollTo(0, 0);
+}
+
+let preparing = false;
+function autoPrepare() {
+  if (preparing) return;
+  const p = Passage.get();
+  if (!p || !p.pending) return;
+  const el = document.getElementById("pkMsg");
+  if (!el) return;
+  preparing = true;
+  const r = Passage.range(state.maqamId);
+  Promise.resolve(applySpec(r.surahNo, r.from, r.to, el)).then(() => { preparing = false; }, () => { preparing = false; });
 }
 
 function go(view) { state.view = view; try { history.replaceState(null, "", "#" + view + "/" + state.maqamId); } catch (e) {} render(); }
