@@ -1930,6 +1930,14 @@ function playRef() {
     player = new window.Audio();
     player.preload = "none";
     player.addEventListener("ended", () => { playAt(plIdx + 1, plToken); });
+    player.addEventListener("error", () => {
+      const el = document.getElementById("recHint");
+      if (el) el.textContent = "مش قادر أشغّل المقطع. اتأكد من النت وجرّب تاني.";
+    });
+    player.addEventListener("playing", () => {
+      const el = document.getElementById("recHint");
+      if (el) el.textContent = "اضغط الميكروفون وابدأ تقرأ زي ما سمعت";
+    });
   }
   plList = p.ayahs.map((x) => x.url);
   plIdx = 0;
@@ -1942,10 +1950,7 @@ function playAt(i, token) {
   player.src = plList[i];
   player.currentTime = 0;
   const pr = player.play();
-  if (pr && pr.catch) pr.catch(() => {
-    const el = document.getElementById("recHint");
-    if (el) el.textContent = "مش قادر أشغّل المقطع. اتأكد من النت وجرّب تاني.";
-  });
+  if (pr && pr.catch) pr.catch(() => {});
 }
 
 /* ---------- الراوتر ---------- */
