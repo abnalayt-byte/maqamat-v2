@@ -218,6 +218,18 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
 .mqrow{padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
 .mqrow:last-child{border-bottom:0}
 .nav-in{grid-template-columns:repeat(5,1fr)}
+/* ===== نسخة ١٢: خانة «اسمع» — تلاوات المشايخ في نفس المقام (روابط يوتيوب) ===== */
+.listen-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-decoration:none;color:inherit}
+.lrow:active{transform:translateY(1px)}
+.lrow .lic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(220,181,106,.16);color:var(--gold-soft);border:1px solid rgba(220,181,106,.3)}
+.lrow .lic svg{width:18px;height:18px}
+.lrow .lnm{display:block;font-weight:700;font-size:15.5px}
+.lrow .lsub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.lrow .lgo{flex:none;color:var(--muted)}
+.lrow .lgo svg{width:15px;height:15px}
+.lbadge{display:inline-block;margin-top:7px;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid rgba(111,208,196,.35);background:rgba(111,208,196,.12);color:var(--teal)}
+.lnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.75}
 </style>
 </head>
 <body>
@@ -232,7 +244,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١١</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١٢</div></div>
   </div>
 
   <main id="view"></main>
@@ -241,7 +253,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
     المسافات مأخوذة من جدول المقامات الشائع (turath.org — Sami Asmar).
     <br>التلاوات من أرشيف everyayah.com — قرآن بصوت القرّاء، بدون أي موسيقى أو آلات. الملفات بتتحمّل من عندهم وقت السماع، والتطبيق مش بينزّل صوت على جهازك.
     <br>أمثلة كل مقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com.
-    <br>التطبيق بلا حساب ولا مقابل. اللي بيتخزن أرقام الدرجات والتاريخ بس — من غير أي تسجيل لصوتك.
+    <br>تلاوات «اسمع» روابط على يوتيوب، بتفتح عند صاحبها — مش صوت مستضاف في التطبيق.<br>التطبيق بلا حساب ولا مقابل. اللي بيتخزن أرقام الدرجات والتاريخ بس — من غير أي تسجيل لصوتك.
   </div>
 </div>
 
@@ -500,6 +512,82 @@ const FAMOUS = {
     { s: 56, f: 1, t: 6 }
   ]
 };
+/* ===== نسخة ١٢: تلاوات للسماع في كل مقام (روابط يوتيوب، مش صوت مستضاف هنا)
+   كل رابط اتأكد إنه بيفتح، والاسم والسورة والمدة من عنوان المقطع وصاحبه.
+   المقام في العنوان كلام اللي نشر المقطع، مش تصريح من القارئ نفسه. */
+const LISTEN = {
+  saba: [
+    { r: "محمد صديق المنشاوي", s: "الحشر", n: "آخر السورة", sec: 237, id: "CyKPD_oTZq0", by: "ملخص مقام" },
+    { r: "رعد محمد الكردي", s: "الرحمن", n: "كاملة", sec: 673, id: "OlGeB7rkCrQ", by: "قناته الرسمية" },
+    { r: "عمر الدريويز", s: "الحديد", n: "ما تيسر", sec: 361, id: "XuIU3WGjWTc", by: "قناته الرسمية" }
+  ],
+  bayati: [
+    { r: "عبد الباسط عبد الصمد", s: "الحاقة", n: "ما تيسر", sec: 531, id: "EKDYqutX8nQ", by: "قناة مقامات" },
+    { r: "محمد أيوب", s: "الأحقاف", n: "كاملة", sec: 694, id: "wTb-WnHrw5M", by: "قناة مقامات" },
+    { r: "مشاري العفاسي", s: "طه", n: "ما تيسر", sec: 596, id: "2k91SpTxEzA", by: "Abdelaziz Aouadi" }
+  ],
+  hijaz: [
+    { r: "محمد أيوب", s: "ق", n: "كاملة، تهجد ١٤١٩هـ", sec: 445, id: "CvSGmkOgz_M", by: "قناة مقامات" },
+    { r: "محمود خليل الحصري", s: "لقمان", n: "ما تيسر", sec: 853, id: "tghD3UZf4nU", by: "قناة مقامات" },
+    { r: "عبد الباسط عبد الصمد", s: "آل عمران", n: "تلاوة نادرة", sec: 587, id: "FN-TdFHEM-k", by: "موقع الشيخ عبد الباسط" }
+  ],
+  rast: [
+    { r: "رعد محمد الكردي", s: "النحل", n: "ما تيسر", sec: 349, id: "44RcjLxf3rM", by: "قناته الرسمية" },
+    { r: "محمد أيوب", s: "المائدة", n: "الرست والسوزناك، وفيه مثال على القرار والجواب", sec: 699, id: "AJTt-JvS7J4", by: "قناة مقامات" },
+    { r: "محمد الليثي", s: "يوسف", n: "من تجلياته في الرست", sec: 607, id: "UCPZ8ohNwnQ", by: "مقاطع تجويدية" }
+  ],
+  nahawand: [
+    { r: "رعد محمد الكردي", s: "المدثر", n: "كاملة، رمضان ١٤٤٢هـ", sec: 410, id: "EMIte33mYpY", by: "قناته الرسمية" },
+    { r: "محمد صديق المنشاوي", s: "النجم", n: "كاملة", sec: 924, id: "j7_71witQvY", by: "Tajwed" },
+    { r: "سعد الغامدي", s: "الحديد", n: "ما تيسر", sec: 682, id: "NHPJKfphLGM", by: "Quran House Urdu" }
+  ],
+  kurd: [
+    { r: "رعد محمد الكردي", s: "الفجر", n: "فجرية، رمضان ١٤٤٢هـ", sec: 334, id: "sprgspoXxVs", by: "قناته الرسمية" },
+    { r: "أحمد بن طالب بن حميد", s: "الطور", n: "ما تيسر", sec: 439, id: "52iBOQKAf_8", by: "قناة مقامات" },
+    { r: "مشاري العفاسي", s: "المزمل", n: "ما تيسر", sec: 300, id: "tE2oNVccJ5Q", by: "" }
+  ],
+  ajam: [
+    { r: "رعد محمد الكردي", s: "الحشر والشمس", n: "ما تيسر", sec: 434, id: "nYCMT9oNT2E", by: "قناته الرسمية" },
+    { r: "ياسر الدوسري", s: "المعارج ونوح", n: "فجر الجمعة", sec: 703, id: "GnbdBAv_QMQ", by: "تلاوات ياسر الدوسري" },
+    { r: "راشد الأركاني", s: "الأنبياء", n: "كاملة", sec: 1494, id: "gOaqIIv064w", by: "قناته الرسمية" }
+  ],
+  sikah: [
+    { r: "بندر بليلة", s: "الأنبياء", n: "فجر ١٦-١٢-١٤٤١هـ", sec: 536, id: "Y7oM3Nua4po", by: "تلاوات د. بندر بليلة" },
+    { r: "محمد صديق المنشاوي", s: "الفاتحة", n: "الحمد لله رب العالمين", sec: 109, id: "x7XATjxl_20", by: "سُعداء" },
+    { r: "محمد أيوب", s: "الأنفال", n: "ما تيسر", sec: 817, id: "J1zDyD8u4js", by: "قناة مقامات", note: "المصدر بيسميه «السيكا الحجازي (بنجكاه)»، وده فرع من عيلة السيكا مش سيكا خالصة." }
+  ]
+};
+
+function mmss(sec) {
+  const m = Math.floor(sec / 60), s2 = sec % 60;
+  return ARN(m) + ":" + ARN(String(s2).padStart(2, "0"));
+}
+
+function listenHTML(id) {
+  const list = LISTEN[id] || [];
+  if (!list.length) return "";
+  const m = byId(id);
+  return `
+  <div class="section-title"><h2>اسمع</h2><span>${ARN(list.length)} تلاوات في نفس المقام</span></div>
+  <section class="card">
+    <p class="small muted">تلاوات لمشايخ في مقام ${m.name}. اسمع واحدة منهم الأول، وخد جملة صغيرة وردّدها ورا القارئ.</p>
+    <div class="listen-list">
+      ${list.map((x) => `
+        <a class="lrow" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener noreferrer">
+          <span class="lic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="grow">
+            <span class="lnm">${x.r}</span>
+            <span class="lsub">سورة ${x.s} — ${x.n} · ${mmss(x.sec)}${x.by ? " · " + x.by : ""}</span>
+            ${x.note ? `<span class="lsub" style="color:var(--gold-soft)">${x.note}</span>` : ""}
+            <span class="lbadge">المقام في عنوان المقطع</span>
+          </span>
+          <span class="lgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
+        </a>`).join("")}
+    </div>
+    <p class="lnote">الروابط بتفتح على يوتيوب في تاب جديد، والتطبيق مش بينزّل ولا بيستضيف أي صوت منها. والمقام المكتوب في العنوان هو كلام اللي نشر المقطع، مش تصريح من القارئ نفسه — والمقام في الآخر وصف للأداء، فلو حسّيت إن التلاوة ماشية على مقام تاني، ودّنك أصدق.</p>
+  </section>`;
+}
+
 const MAQAM_SRC = "أمثلة المقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com";
 
 /* الطبقات: القرار، الجواب (أوكتاف فوق)، جواب الجواب (أوكتافين) */
@@ -1859,6 +1947,8 @@ function viewMaqam() {
     </div>
   </section>
 
+  ${listenHTML(m.id)}
+
   <div class="section-title"><h2>الدرجات والمسافات</h2><span>القرار: ${m.root}</span></div>
   <section class="card">
     <div class="degrees">
@@ -2135,4 +2225,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </script>
 </body>
-</html>
+  </html>
