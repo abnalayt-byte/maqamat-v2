@@ -218,17 +218,24 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
 .mqrow{padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
 .mqrow:last-child{border-bottom:0}
 .nav-in{grid-template-columns:repeat(5,1fr)}
-/* ===== نسخة ١٢: خانة «اسمع» — تلاوات المشايخ في نفس المقام (روابط يوتيوب) ===== */
+/* ===== نسخة ١٣: تشغيل التلاوات جوه التطبيق (MP3 من أرشيف mp3quran) ===== */
 .listen-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);text-decoration:none;color:inherit}
-.lrow:active{transform:translateY(1px)}
-.lrow .lic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(220,181,106,.16);color:var(--gold-soft);border:1px solid rgba(220,181,106,.3)}
-.lrow .lic svg{width:18px;height:18px}
+.lrow{padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:border-color .2s,background .2s}
+.lrow.on{border-color:rgba(220,181,106,.5);background:rgba(220,181,106,.08)}
+.lhead{display:flex;align-items:center;gap:12px}
+.lplay{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(220,181,106,.16);color:var(--gold-soft);border:1px solid rgba(220,181,106,.3);cursor:pointer;padding:0;-webkit-appearance:none;appearance:none}
+.lplay:active{transform:translateY(1px)}
+.lplay svg{width:19px;height:19px;display:block}
+.lrow.on .lplay{background:var(--gold);color:#14181f;border-color:var(--gold)}
 .lrow .lnm{display:block;font-weight:700;font-size:15.5px}
 .lrow .lsub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
-.lrow .lgo{flex:none;color:var(--muted)}
-.lrow .lgo svg{width:15px;height:15px}
-.lbadge{display:inline-block;margin-top:7px;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid rgba(111,208,196,.35);background:rgba(111,208,196,.12);color:var(--teal)}
+.lrow .lsub2{display:block;font-size:12px;color:var(--gold-soft);margin-top:6px;line-height:1.65}
+.lbar{position:relative;height:6px;border-radius:999px;background:rgba(255,255,255,.09);margin-top:12px;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.lbar i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-soft));border-radius:999px}
+.ltime{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.lnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.75}
+.lhint{font-size:12.5px;color:var(--rose);margin-top:10px;min-height:0}
+.lhint:empty{display:none}
 .lnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.75}
 </style>
 </head>
@@ -244,7 +251,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
         <div class="brand-s">تعلّم المقامات القرآنية</div>
       </div>
     </div>
-    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١٢</div></div>
+    <div class="row" style="gap:8px"><div class="pill" id="todayPill">—</div><div class="pill" style="border-color:rgba(220,181,106,.5);color:#f0d7a4">نسخة ١٣</div></div>
   </div>
 
   <main id="view"></main>
@@ -253,7 +260,7 @@ mark.tj.izhar{color:#ddc6f0;background:rgba(201,166,224,.14)}
     المسافات مأخوذة من جدول المقامات الشائع (turath.org — Sami Asmar).
     <br>التلاوات من أرشيف everyayah.com — قرآن بصوت القرّاء، بدون أي موسيقى أو آلات. الملفات بتتحمّل من عندهم وقت السماع، والتطبيق مش بينزّل صوت على جهازك.
     <br>أمثلة كل مقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com.
-    <br>تلاوات «اسمع» روابط على يوتيوب، بتفتح عند صاحبها — مش صوت مستضاف في التطبيق.<br>التطبيق بلا حساب ولا مقابل. اللي بيتخزن أرقام الدرجات والتاريخ بس — من غير أي تسجيل لصوتك.
+    <br>تلاوات «اسمع» ملفات MP3 من أرشيف mp3quran.net، بتشتغل جوه التطبيق وبتتحمّل من عندهم وقت السماع — التطبيق مش بيستضيف صوت ومش بينزّل حاجة على جهازك.<br>التطبيق بلا حساب ولا مقابل. اللي بيتخزن أرقام الدرجات والتاريخ بس — من غير أي تسجيل لصوتك.
   </div>
 </div>
 
@@ -512,56 +519,70 @@ const FAMOUS = {
     { s: 56, f: 1, t: 6 }
   ]
 };
-/* ===== نسخة ١٢: تلاوات للسماع في كل مقام (روابط يوتيوب، مش صوت مستضاف هنا)
-   كل رابط اتأكد إنه بيفتح، والاسم والسورة والمدة من عنوان المقطع وصاحبه.
-   المقام في العنوان كلام اللي نشر المقطع، مش تصريح من القارئ نفسه. */
+/* ===== نسخة ١٣: تلاوات للسماع في كل مقام — ملفات MP3 من أرشيف mp3quran.net
+   مفيش صوت مستضاف هنا ومفيش أي تحميل من يوتيوب: التطبيق بيبثّ الملف من عندهم وقت السماع.
+   المدة والحجم متأكدين منهم من الملف نفسه. المقام وصف للأداء، مش تصريح من القارئ. */
+const MP3Q = "https://cdn.mp3quran.net/audio/";
 const LISTEN = {
   saba: [
-    { r: "محمد صديق المنشاوي", s: "الحشر", n: "آخر السورة", sec: 237, id: "CyKPD_oTZq0", by: "ملخص مقام" },
-    { r: "رعد محمد الكردي", s: "الرحمن", n: "كاملة", sec: 673, id: "OlGeB7rkCrQ", by: "قناته الرسمية" },
-    { r: "عمر الدريويز", s: "الحديد", n: "ما تيسر", sec: 361, id: "XuIU3WGjWTc", by: "قناته الرسمية" }
+    { r: "محمد صديق المنشاوي", s: "الحشر", st: "مرتل", sec: 571, mb: 8.7, url: MP3Q + "muhammad-minshawi/r1/059.mp3" },
+    { r: "رعد محمد الكردي", s: "الرحمن", st: "مرتل", sec: 622, mb: 9.5, url: MP3Q + "raad-kurdi/r1/055.mp3" },
+    { r: "عمر الدريويز", s: "الحديد", st: "مرتل", sec: 828, mb: 12.7, url: MP3Q + "omar-duraiwiz/r1/057.mp3" }
   ],
   bayati: [
-    { r: "عبد الباسط عبد الصمد", s: "الحاقة", n: "ما تيسر", sec: 531, id: "EKDYqutX8nQ", by: "قناة مقامات" },
-    { r: "محمد أيوب", s: "الأحقاف", n: "كاملة", sec: 694, id: "wTb-WnHrw5M", by: "قناة مقامات" },
-    { r: "مشاري العفاسي", s: "طه", n: "ما تيسر", sec: 596, id: "2k91SpTxEzA", by: "Abdelaziz Aouadi" }
+    { r: "عبد الباسط عبد الصمد", s: "الحاقة", st: "مجود", sec: 775, mb: 11.8, url: MP3Q + "abdulbasit-abdulsamad/r1/069.mp3" },
+    { r: "محمد أيوب", s: "الأحقاف", st: "مرتل", sec: 901, mb: 10.3, url: MP3Q + "muhammad-ayyub/r1/046.mp3" },
+    { r: "مشاري العفاسي", s: "طه", st: "مرتل", sec: 1628, mb: 24.8, url: MP3Q + "mishary-alafasy/r1/020.mp3" }
   ],
   hijaz: [
-    { r: "محمد أيوب", s: "ق", n: "كاملة، تهجد ١٤١٩هـ", sec: 445, id: "CvSGmkOgz_M", by: "قناة مقامات" },
-    { r: "محمود خليل الحصري", s: "لقمان", n: "ما تيسر", sec: 853, id: "tghD3UZf4nU", by: "قناة مقامات" },
-    { r: "عبد الباسط عبد الصمد", s: "آل عمران", n: "تلاوة نادرة", sec: 587, id: "FN-TdFHEM-k", by: "موقع الشيخ عبد الباسط" }
+    { r: "محمد أيوب", s: "ق", st: "مرتل", sec: 504, mb: 5.8, url: MP3Q + "muhammad-ayyub/r1/050.mp3" },
+    { r: "محمود خليل الحصري", s: "لقمان", st: "مجود", sec: 1430, mb: 16.4, url: MP3Q + "mahmoud-husary/r2/031.mp3" },
+    { r: "عبد الباسط عبد الصمد", s: "آل عمران", st: "مرتل", sec: 5269, mb: 20.1, url: MP3Q + "abdulbasit-abdulsamad/r3/003.mp3", note: "سورة كاملة، ساعة ونص — خد منها اللي يعجبك واقفل." }
   ],
   rast: [
-    { r: "رعد محمد الكردي", s: "النحل", n: "ما تيسر", sec: 349, id: "44RcjLxf3rM", by: "قناته الرسمية" },
-    { r: "محمد أيوب", s: "المائدة", n: "الرست والسوزناك، وفيه مثال على القرار والجواب", sec: 699, id: "AJTt-JvS7J4", by: "قناة مقامات" },
-    { r: "محمد الليثي", s: "يوسف", n: "من تجلياته في الرست", sec: 607, id: "UCPZ8ohNwnQ", by: "مقاطع تجويدية" }
+    { r: "رعد محمد الكردي", s: "النحل", st: "مرتل", sec: 2834, mb: 43.3, url: MP3Q + "raad-kurdi/r1/016.mp3" },
+    { r: "محمد أيوب", s: "المائدة", st: "مرتل", sec: 4083, mb: 46.7, url: MP3Q + "muhammad-ayyub/r1/005.mp3" },
+    { r: "مصطفى إسماعيل", s: "الطارق", st: "مجود", sec: 211, mb: 2.4, url: MP3Q + "mustafa-ismail/r2/086.mp3",
+      sub: "بدل محمد الليثي (يوسف) — مش موجود على الأرشيف. مصطفى إسماعيل قرا الطارق كله بالرست في حفلة ١٩٥٧، وده موثّق عند دار السيدة رقية." }
   ],
   nahawand: [
-    { r: "رعد محمد الكردي", s: "المدثر", n: "كاملة، رمضان ١٤٤٢هـ", sec: 410, id: "EMIte33mYpY", by: "قناته الرسمية" },
-    { r: "محمد صديق المنشاوي", s: "النجم", n: "كاملة", sec: 924, id: "j7_71witQvY", by: "Tajwed" },
-    { r: "سعد الغامدي", s: "الحديد", n: "ما تيسر", sec: 682, id: "NHPJKfphLGM", by: "Quran House Urdu" }
+    { r: "رعد محمد الكردي", s: "المدثر", st: "مرتل", sec: 400, mb: 6.1, url: MP3Q + "raad-kurdi/r1/074.mp3" },
+    { r: "محمد صديق المنشاوي", s: "النجم", st: "مجود", sec: 924, mb: 14.1, url: MP3Q + "muhammad-minshawi/r2/053.mp3" },
+    { r: "سعد الغامدي", s: "الحديد", st: "مرتل", sec: 677, mb: 7.8, url: MP3Q + "saad-ghamdi/r1/057.mp3" }
   ],
   kurd: [
-    { r: "رعد محمد الكردي", s: "الفجر", n: "فجرية، رمضان ١٤٤٢هـ", sec: 334, id: "sprgspoXxVs", by: "قناته الرسمية" },
-    { r: "أحمد بن طالب بن حميد", s: "الطور", n: "ما تيسر", sec: 439, id: "52iBOQKAf_8", by: "قناة مقامات" },
-    { r: "مشاري العفاسي", s: "المزمل", n: "ما تيسر", sec: 300, id: "tE2oNVccJ5Q", by: "" }
+    { r: "رعد محمد الكردي", s: "الفجر", st: "مرتل", sec: 239, mb: 3.7, url: MP3Q + "raad-kurdi/r1/089.mp3" },
+    { r: "أحمد بن طالب بن حميد", s: "الطور", st: "مرتل", sec: 471, mb: 7.2, url: MP3Q + "ahmad-humaid/r1/052.mp3" },
+    { r: "مشاري العفاسي", s: "المزمل", st: "مرتل", sec: 244, mb: 3.7, url: MP3Q + "mishary-alafasy/r1/073.mp3" }
   ],
   ajam: [
-    { r: "رعد محمد الكردي", s: "الحشر والشمس", n: "ما تيسر", sec: 434, id: "nYCMT9oNT2E", by: "قناته الرسمية" },
-    { r: "ياسر الدوسري", s: "المعارج ونوح", n: "فجر الجمعة", sec: 703, id: "GnbdBAv_QMQ", by: "تلاوات ياسر الدوسري" },
-    { r: "راشد الأركاني", s: "الأنبياء", n: "كاملة", sec: 1494, id: "gOaqIIv064w", by: "قناته الرسمية" }
+    { r: "رعد محمد الكردي", s: "الحشر", st: "مرتل", sec: 663, mb: 10.1, url: MP3Q + "raad-kurdi/r1/059.mp3" },
+    { r: "ياسر الدوسري", s: "المعارج", st: "مرتل", sec: 296, mb: 4.5, url: MP3Q + "yasser-dosari/r1/070.mp3" },
+    { r: "محمد صديق المنشاوي", s: "الفجر", st: "مجود", sec: 392, mb: 6.0, url: MP3Q + "muhammad-minshawi/r2/089.mp3",
+      sub: "بدل راشد الأركاني (الأنبياء) — مش موجود على الأرشيف. المنشاوي في الفجر من المقاطع اللي بتتجمّع في مقام العجم عند أهل المقامات." }
   ],
   sikah: [
-    { r: "بندر بليلة", s: "الأنبياء", n: "فجر ١٦-١٢-١٤٤١هـ", sec: 536, id: "Y7oM3Nua4po", by: "تلاوات د. بندر بليلة" },
-    { r: "محمد صديق المنشاوي", s: "الفاتحة", n: "الحمد لله رب العالمين", sec: 109, id: "x7XATjxl_20", by: "سُعداء" },
-    { r: "محمد أيوب", s: "الأنفال", n: "ما تيسر", sec: 817, id: "J1zDyD8u4js", by: "قناة مقامات", note: "المصدر بيسميه «السيكا الحجازي (بنجكاه)»، وده فرع من عيلة السيكا مش سيكا خالصة." }
+    { r: "بندر بليلة", s: "الأنبياء", st: "مرتل", sec: 1522, mb: 46.5, url: MP3Q + "bandar-baleela/r1/021.mp3" },
+    { r: "محمد صديق المنشاوي", s: "الفاتحة", st: "مجود", sec: 177, mb: 2.7, url: MP3Q + "muhammad-minshawi/r2/001.mp3" },
+    { r: "محمد أيوب", s: "الأنفال", st: "مرتل", sec: 2201, mb: 25.2, url: MP3Q + "muhammad-ayyub/r1/008.mp3",
+      note: "المصدر بيسميه «السيكا الحجازي (بنجكاه)»، وده فرع من عيلة السيكا مش سيكا خالصة." }
   ]
 };
 
+function findListen(k) {
+  const i = k.lastIndexOf("-");
+  if (i < 0) return null;
+  const list = LISTEN[k.slice(0, i)] || [];
+  return list[Number(k.slice(i + 1))] || null;
+}
+
 function mmss(sec) {
-  const m = Math.floor(sec / 60), s2 = sec % 60;
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s2 = sec % 60;
+  if (h) return ARN(h) + ":" + ARN(String(m).padStart(2, "0")) + ":" + ARN(String(s2).padStart(2, "0"));
   return ARN(m) + ":" + ARN(String(s2).padStart(2, "0"));
 }
+const arNum = (n) => ARN(String(n).replace(".", "٫"));
 
 function listenHTML(id) {
   const list = LISTEN[id] || [];
@@ -572,21 +593,119 @@ function listenHTML(id) {
   <section class="card">
     <p class="small muted">تلاوات لمشايخ في مقام ${m.name}. اسمع واحدة منهم الأول، وخد جملة صغيرة وردّدها ورا القارئ.</p>
     <div class="listen-list">
-      ${list.map((x) => `
-        <a class="lrow" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener noreferrer">
-          <span class="lic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="grow">
-            <span class="lnm">${x.r}</span>
-            <span class="lsub">سورة ${x.s} — ${x.n} · ${mmss(x.sec)}${x.by ? " · " + x.by : ""}</span>
-            ${x.note ? `<span class="lsub" style="color:var(--gold-soft)">${x.note}</span>` : ""}
-            <span class="lbadge">المقام في عنوان المقطع</span>
-          </span>
-          <span class="lgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
-        </a>`).join("")}
+      ${list.map((x, i) => {
+        const k = id + "-" + i;
+        return `
+        <div class="lrow" data-lrow="${k}">
+          <div class="lhead">
+            <button class="lplay" data-act="listen-toggle" data-k="${k}" aria-label="شغّل تلاوة ${x.r}">
+              <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            </button>
+            <div class="grow">
+              <span class="lnm">${x.r}</span>
+              <span class="lsub">سورة ${x.s} · ${x.st} · ${mmss(x.sec)} · ${arNum(x.mb)} ميجا</span>
+              ${x.note ? `<span class="lsub2">${x.note}</span>` : ""}
+              ${x.sub ? `<span class="lsub2">${x.sub}</span>` : ""}
+            </div>
+          </div>
+          <div class="lbar" data-act="listen-seek" data-k="${k}"><i data-lfill="${k}"></i></div>
+          <div class="ltime"><span data-lcur="${k}">٠:٠٠</span><span data-ldur="${k}">${mmss(x.sec)}</span></div>
+        </div>`;
+      }).join("")}
     </div>
-    <p class="lnote">الروابط بتفتح على يوتيوب في تاب جديد، والتطبيق مش بينزّل ولا بيستضيف أي صوت منها. والمقام المكتوب في العنوان هو كلام اللي نشر المقطع، مش تصريح من القارئ نفسه — والمقام في الآخر وصف للأداء، فلو حسّيت إن التلاوة ماشية على مقام تاني، ودّنك أصدق.</p>
+    <p class="lnote">التلاوات ملفات MP3 بتشتغل جوه التطبيق من أرشيف mp3quran.net — مش من يوتيوب ومش مستضافة هنا. كل ملف سورة كاملة، فالمدة والحجم مكتوبين جنبها: بيبدأ يشتغل على طول، وانت بتبعت نت على قد اللي بتسمعه، ولو قفلت خلاص. التسجيلات دي تسجيلات مصحف، مش نفس الحفلة اللي كانت على يوتيوب، والمقام هنا وصف للأداء مش تصريح من القارئ نفسه — ودنك أصدق. وأي قارئ اتبدل بواحد تاني مكتوب جنبه بالسبب.</p>
+    <p class="lhint" id="listenHint"></p>
   </section>`;
 }
+
+/* ---------- مشغّل تلاوات «اسمع» ---------- */
+const Listen = (() => {
+  let au = null, curKey = null, curDur = 0;
+
+  function rowOf(k) { return k ? document.querySelector('[data-lrow="' + k + '"]') : null; }
+  function hint(t) { const el = document.getElementById("listenHint"); if (el) el.textContent = t; }
+
+  function ensure() {
+    if (au) return au;
+    au = new window.Audio();
+    au.preload = "none";
+    au.addEventListener("loadedmetadata", () => { curDur = au.duration || curDur; paint(); });
+    au.addEventListener("timeupdate", paint);
+    au.addEventListener("playing", () => { setOn(true); hint(""); paint(); });
+    au.addEventListener("pause", () => { setOn(false); paint(); });
+    au.addEventListener("ended", () => { setOn(false); paint(); });
+    au.addEventListener("error", () => { setOn(false); hint("مش قادر أشغّل التلاوة. اتأكد من النت وجرّب تاني."); });
+    return au;
+  }
+
+  function setOn(on) {
+    const r = rowOf(curKey);
+    if (!r) return;
+    r.classList.toggle("on", on);
+    const pl = r.querySelector(".i-play"), pa = r.querySelector(".i-pause");
+    if (pl && pa) { pl.style.display = on ? "none" : ""; pa.style.display = on ? "" : "none"; }
+  }
+
+  function paint() {
+    const r = rowOf(curKey);
+    if (!r || !au) return;
+    const d = au.duration || curDur || 0, c = au.currentTime || 0;
+    const fill = r.querySelector("[data-lfill]");
+    if (fill) fill.style.width = (d > 0 ? Math.min(100, (c / d) * 100) : 0) + "%";
+    const cur = r.querySelector("[data-lcur]");
+    if (cur) cur.textContent = mmss(c);
+    const dur = r.querySelector("[data-ldur]");
+    if (dur && d > 0) dur.textContent = mmss(d);
+  }
+
+  function stop() {
+    if (au) { try { au.pause(); } catch (e) {} }
+    setOn(false);
+    curKey = null; curDur = 0;
+  }
+
+  function toggle(k, url, sec) {
+    const a = ensure();
+    if (curKey === k) {
+      if (a.paused) { const pr = a.play(); if (pr && pr.catch) pr.catch(() => hint("مش قادر أشغّل التلاوة. اتأكد من النت وجرّب تاني.")); }
+      else a.pause();
+      return;
+    }
+    setOn(false);
+    curKey = k; curDur = sec || 0;
+    a.src = url;
+    try { a.currentTime = 0; } catch (e) {}
+    hint("");
+    const r = rowOf(k);
+    const dur = r && r.querySelector("[data-ldur]");
+    if (dur) dur.textContent = mmss(sec || 0);
+    const cur = r && r.querySelector("[data-lcur]");
+    if (cur) cur.textContent = "٠:٠٠";
+    const fill = r && r.querySelector("[data-lfill]");
+    if (fill) fill.style.width = "0%";
+    paint();
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => { hint("مش قادر أشغّل التلاوة. اتأكد من النت وجرّب تاني."); setOn(false); });
+  }
+
+  function seek(k, frac) {
+    if (curKey !== k || !au) return;
+    const d = au.duration || curDur || 0;
+    if (!d) return;
+    au.currentTime = Math.max(0, Math.min(d - 0.5, frac * d));
+    paint();
+  }
+
+  function sync() {
+    if (!curKey) return;
+    if (!rowOf(curKey)) return;
+    setOn(au && !au.paused);
+    paint();
+  }
+
+  return { toggle, seek, sync, stop };
+})();
 
 const MAQAM_SRC = "أمثلة المقام من «قطوف المرجان في ترتيل آيات الفرقان» — qoranway.com";
 
@@ -2127,6 +2246,7 @@ function render() {
     b.classList.toggle("on", on);
   });
 
+  if (state.view === "maqam") Listen.sync(); else Listen.stop();
   if (state.view === "practice") { Practice.mount(); wirePicker(); autoPrepare(); }
   window.scrollTo(0, 0);
 }
@@ -2190,6 +2310,15 @@ document.addEventListener("click", (e) => {
     p.done[i] = !p.done[i]; save(); render();
   }
   else if (act === "toggle-rec") { Practice.toggle(); }
+  else if (act === "listen-toggle") {
+    const x = findListen(t.dataset.k);
+    if (x) Listen.toggle(t.dataset.k, x.url, x.sec);
+  }
+  else if (act === "listen-seek") {
+    const box = t.getBoundingClientRect();
+    const frac = box.width ? (box.right - e.clientX) / box.width : 0;
+    Listen.seek(t.dataset.k, Math.max(0, Math.min(1, frac)));
+  }
   else if (act === "play-take") { Practice.playTake(); }
   else if (act === "clear-take") { Practice.clear(); render(); }
 });
